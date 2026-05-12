@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CRUD Netflix | MongoDB</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="toolbar">
+        <div class="search-group">
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Buscar por título (búsqueda en tiempo real)"
+            autocomplete="off"
+          />
+          <button id="resetButton" class="ghost" type="button">Limpiar</button>
+        </div>
+        <div class="filter-group">
+          <select id="genreSelect">
+            <option value="">Todos los géneros</option>
+          </select>
+          <input id="ratingInput" type="number" step="0.1" min="0" placeholder="Rating mínimo" />
+          <button id="openCreateModalButton" class="secondary" type="button">+ Agregar película</button>
+        </div>
+      </section>
+
+      <section class="content">
+        <article class="panel table-panel">
+          <div class="panel-header">
+            <h2>Listado de películas</h2>
+            <span id="resultsInfo">Cargando información...</span>
+          </div>
+          <div class="message-area" id="messageArea"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Título</th>
+                  <th>Año</th>
+                  <th>Género</th>
+                  <th>Rating</th>
+                  <th>Votes</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="moviesTable"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <button id="prevPageButton" class="pagination-button" type="button">← Anterior</button>
+            <span id="pageInfo">Página 1</span>
+            <button id="nextPageButton" class="pagination-button" type="button">Siguiente →</button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <div id="movieModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-card modal-card-form" role="dialog" aria-modal="true" aria-labelledby="movieModalTitle">
+        <div class="modal-header">
+          <h2 id="movieModalTitle">Agregar película</h2>
+          <button class="icon-button" type="button" data-close-modal aria-label="Cerrar modal">×</button>
+        </div>
+        <div class="message-area" id="formMessageArea"></div>
+        <form id="movieForm">
+          <input type="hidden" id="movieId" />
+          <div class="form-grid">
+            <label>
+              Título
+              <input type="text" id="title" required />
+            </label>
+            <label>
+              Año
+              <input type="number" id="year" required />
+            </label>
+            <label>
+              Certificado
+              <input type="text" id="certificate" placeholder="Ej. PG-13" />
+            </label>
+            <label>
+              Duración
+              <input type="text" id="duration" required placeholder="Ej. 2h 13m" />
+            </label>
+            <label class="full-width">
+              Géneros
+              <div class="chip-group">
+                <select id="genreSelectForm" class="genre-selector">
+                  <option value="">+ Agregar género</option>
+                </select>
+                <div id="genreChips" class="chips-container"></div>
+              </div>
+              <input type="hidden" id="genreForm" />
+            </label>
+            <label>
+              Rating
+              <input type="number" id="rating" step="0.1" min="0" required />
+            </label>
+            <label class="full-width">
+              Descripción
+              <textarea id="description" rows="4" required></textarea>
+            </label>
+            <label class="full-width">
+              Actores
+              <div class="chip-group">
+                <div class="actor-input-group">
+                  <input type="text" id="actorInput" placeholder="Agregar actor y presionar Enter" />
+                  <button id="addActorButton" class="secondary" type="button">Agregar</button>
+                </div>
+                <div id="actorChips" class="chips-container"></div>
+              </div>
+              <input type="hidden" id="starsForm" />
+            </label>
+            <label>
+              Votes
+              <input type="number" id="votes" required />
+            </label>
+          </div>
+          <div class="modal-actions">
+            <button id="cancelEditButton" class="ghost hidden" type="button">Cancelar edición</button>
+            <button type="submit" id="submitButton" class="secondary">Guardar película</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="detailsModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close-details-modal></div>
+      <div class="modal-card modal-card-details" role="dialog" aria-modal="true" aria-labelledby="detailsModalTitle">
+        <div class="modal-header">
+          <h2 id="detailsModalTitle">Detalle de película</h2>
+          <button class="icon-button" type="button" data-close-details-modal aria-label="Cerrar modal">×</button>
+        </div>
+        <div id="detailsContent" class="details-grid"></div>
+      </div>
+    </div>
+
+    <div id="confirmDeleteModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close-confirm></div>
+      <div class="modal-card modal-card-confirm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal-header">
+          <h2 id="confirmTitle">Confirmar eliminación</h2>
+          <button class="icon-button" type="button" data-close-confirm aria-label="Cerrar modal">×</button>
+        </div>
+        <div class="confirm-content">
+          <p>¿Estás seguro de que deseas eliminar esta película?</p>
+        </div>
+        <div class="modal-actions">
+          <button id="cancelDeleteButton" class="ghost" type="button">Cancelar</button>
+          <button id="confirmDeleteButton" class="delete-action" type="button">Eliminar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="/script.js"></script>
+  </body>
+</html>
